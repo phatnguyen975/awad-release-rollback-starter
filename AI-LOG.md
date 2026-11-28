@@ -87,3 +87,25 @@ Changed: None. Phát approved the recommended manual start and stop.
 Rejected: The duration timer was useful in rehearsal. For the final run, the operator can stop after the actual hold using the README procedure.
 By hand: Phát authorized the final run and chose to handle the load terminal.
 ```
+
+## 2026-11-28 — final run and evidence (9d19aaf, 9b2befd)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Run the approved migration, release, rollback, and drill sequence, then verify and preserve the evidence.
+Kept: One continuous load log and both command logs. The log checks passed L0–L9, the full check passed 39 of 39, and the three files passed UTF-8 validation. The gate returned traffic to v2 after one failure at 10%.
+Changed: The first wait expired before the operator started the load. The stack stayed on healthy v1 and migration 002 waited for a real tick. During evidence staging, the generic whitespace check flagged Docker Compose progress lines. I compared the staged blobs to the captured files under the existing Git text attributes and preserved the output.
+Rejected: Editing the progress lines would alter the raw record. Starting migrations before the load tick would lose the continuous evidence of the migration order.
+By hand: Phát started and stopped the load in the second terminal.
+```
+
+## 2026-11-28 — confirm machine result (550ebbb)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Document any machine limitation after the final run.
+Kept: Nothing. The final run sustained 39.3 requests per second and the full check passed.
+Changed: None. Phát chose the proposed wording.
+Rejected: Describing restricted sandbox connectivity as a machine limitation would misstate the run, which completed using Docker and Git from the host.
+By hand: Phát selected the machine result in NOTES.md.
+```
