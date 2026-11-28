@@ -21,3 +21,14 @@ Changed: None. Phát chose the recommended option for each decision.
 Rejected: Import-time validation also gates migrations. Treating null as absent extends the expiry contract. A two-error threshold or a ratio with a minimum sample delays rollback. Refusing every split blocks an operator from restoring the stable slot during a canary. Clearing the flag adds a database write to rollback.
 By hand: Phát made decisions D1–D5.
 ```
+
+## 2026-11-28 — package linkbox as v1 (dace43b)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Package linkbox according to Brief 1 and verify the result before tagging v1.
+Kept: The allow-listed build context, non-root user, writable /data, runtime configuration, separate migration command, and graceful server shutdown.
+Changed: Switched the base from Node 22.22.0 Debian slim to Alpine after I2 reported 326 MB against its 300 MB limit. The Alpine image reported 229 MB and passed all 15 image checks again after a build from the clean packaging commit.
+Rejected: Debian slim exceeded the image size limit despite passing the other fourteen checks.
+By hand: Phát chose to validate the production token at server startup.
+```
