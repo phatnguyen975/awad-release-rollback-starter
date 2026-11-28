@@ -54,3 +54,25 @@ Changed: None. Phát approved both proposed passages.
 Rejected: Describing migration down as a reversible traffic operation would omit the loss of expiration timestamps and flag state.
 By hand: Phát approved the two passages in RELEASE.md.
 ```
+
+## 2026-11-28 — release and rollback handover and rehearsal (37bc644, 7ff4880, 858a947)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Implement the approved canary stages and traffic rollback, and verify them with a continuous rehearsal.
+Kept: Docker health before traffic, the first-error gate, confirmation of both rollback paths from router state, and the gate explanation in RELEASE.md. The rehearsal passed L0–L9 at 38.9 requests per second. One of six bad-canary requests failed, with zero failures outside that canary.
+Changed: Used the load timer for the ignored rehearsal capture so the Windows process could finish and write its footer without an external kill.
+Rejected: Using Docker health alone would let the drill through. The rehearsal release output shows Docker reported blue healthy before the router counted its first 5xx.
+By hand: Phát selected the gate, rollback target and flag behavior in D3–D5.
+```
+
+## 2026-11-28 — select the tool findings (47553a0)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Present verified tool findings for NOTES.md.
+Kept: All three findings covering router counters, the L1 footer, and the starter I15 result.
+Changed: None. Phát selected all three findings.
+Rejected: Omitting the findings would leave the relevant checks and their limitations undocumented.
+By hand: Phát selected the findings to include.
+```
