@@ -1,0 +1,23 @@
+# AI-LOG
+
+## 2026-11-28 — starter preflight and packaging brief (41331b1)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Read the rules and starter, verify the baseline, and outline the three handovers before implementation.
+Kept: Brief 1 and its I1–I15 gate. The baseline image checker reported four passes and eleven failures. The six old-client tests and T1–T3 passed.
+Changed: Used the image checker's isolated test containers and volumes for the baseline after identifying the conflict between the README cleanup and the limits on Compose volume deletion.
+Rejected: Treated the starter's I15 pass as insufficient evidence of separate startup and migration. The starter CMD runs npm start, and the checker discards the container-local database before inspecting the volume.
+By hand: Phát approved the three handover outlines and the baseline approach.
+```
+
+## 2026-11-28 — decisions D1–D5
+
+```
+Tool: Codex (GPT-6).
+Asked for: Evaluate production config validation, expiry input, canary stages and limits, rollback targeting, and flag behavior.
+Kept: Validate production config at server startup (D1). Reject explicit null, strings, and values outside the Date range when expiry is enabled (D2). Observe 10% and 20% for at least 15 seconds each, poll every 500 ms, require a sample, and stop at the first new slot error (D3). Route rollback to the other healthy slot at full weight, or to the stable slot during the approved split (D4). Preserve the flag on rollback (D5).
+Changed: None. Phát chose the recommended option for each decision.
+Rejected: Import-time validation also gates migrations. Treating null as absent extends the expiry contract. A two-error threshold or a ratio with a minimum sample delays rollback. Refusing every split blocks an operator from restoring the stable slot during a canary. Clearing the flag adds a database write to rollback.
+By hand: Phát made decisions D1–D5.
+```
