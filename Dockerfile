@@ -6,7 +6,7 @@ COPY package.json ./
 COPY src/ ./src/
 COPY migrations/ ./migrations/
 
-ARG APP_VERSION=1.0.0
+ARG APP_VERSION=2.0.0
 ENV APP_VERSION=$APP_VERSION
 USER node
 EXPOSE 3000
