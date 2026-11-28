@@ -32,6 +32,14 @@ Invoke-RestMethod -Method Put -Uri http://127.0.0.1:8080/admin/flags/expiry `
 
 I treat `npm run migrate:image -- v2 down` as the point of no return for expiry data. It removes stored expiration times and the flag state. Reapplying migration 002 keeps the links and hit counts, with no expiration times and the flag off.
 
+## The gate
+
+I wait for Docker to report the idle slot healthy. I then assign 10% and 20% for at least 15 seconds each, polling the router every 500 milliseconds. In each stage I compare the current counters with the previous snapshot. I require at least one observed request before advancing. At the first new canary error, I restore the stable slot to 100%, confirm weights through `GET /state`, and exit with status 1.
+
+At 40 requests per second, a 10% stage sends about four per second to the canary. Link reads and redirects make up about 70% of requests. The drill fails 30% of those, so the canary's expected error rate is 21%, or about 0.84 errors per second at the first stage. I use a one-error limit to stop quickly and meet the zero-failure goal for healthy releases. A transient error can also trigger it, and more requests can fail between polls or while a request is already in flight.
+
+The router records upstream connection failures and 5xx responses. The gate can miss wrong statuses below 500, incorrect bodies, missing version headers, lost links, and failures between the client and router. I use the continuous load log to check those separately.
+
 ## What a rollback does not undo
 
 I roll back traffic to v1 while keeping schema 002, stored links, expiration times, and the flag state. v2 keeps running. v1 redirects a link whose expiry time has passed and counts the hit. When v2 serves that link again with expiry enabled, it returns `410` without counting another hit.
