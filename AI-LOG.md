@@ -109,3 +109,14 @@ Changed: None. Phát chose the proposed wording.
 Rejected: Describing restricted sandbox connectivity as a machine limitation would misstate the run, which completed using Docker and Git from the host.
 By hand: Phát selected the machine result in NOTES.md.
 ```
+
+## 2026-11-28 — self-assessment and release plan correction (4462c01, 6204cf7)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Audit the rubric, close the gaps in the release plan, and reassess the submission using synchronized evidence.
+Kept: The original final-run logs, tags, scripts and tests. The full checker re-read those logs and passed all 39 checks after the documentation change.
+Changed: The first review found that the reset row referred to a backup without a restoration procedure and the drill build row only suggested skipping the release. The plan now describes the actual irreversible reset and gives the command to remove the unused drill image. I checked image removal on a temporary tag and verified that all three evidence files retained the same bytes.
+Rejected: Rerunning the continuous load to replace evidence for a documentation-only correction would discard the original run without validating any new runtime change.
+By hand: Phát approved the correction, the reassessment after verification, and the reflection on the disposable volume.
+```
