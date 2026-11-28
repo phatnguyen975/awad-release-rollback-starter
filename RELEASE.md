@@ -6,19 +6,19 @@ I run the steps in order from the repository root in PowerShell 7 with the stagi
 
 | Step | Schema after | What is serving | Exact command or action | How I undo it | Compatible versions |
 | --- | --- | --- | --- | --- | --- |
-| Clear the previous run | Empty | No slots | `docker compose down -v` | Restore a backup if the previous run's data is needed. | None until migration 001 |
+| Clear the disposable rehearsal stack and volume | Empty | No slots | `docker compose down -v` | Irreversible for the removed data. I took no backup of the disposable rehearsal volume. The next steps create a fresh volume and initialize schema 001. | None until migration 001 |
 | Start the router | Empty | Router only | `docker compose up -d --build router` | `docker compose stop router` before any traffic starts. | None until migration 001 |
 | Apply migration 001 | 001 | Router only | `npm run migrate:image -- v1` | For a disposable database with traffic stopped, `npm run migrate:image -- v1 down` drops the links table. | v1 |
-| Start blue and wait for healthy | 001 | Blue v1 at 100% | `$env:BLUE_TAG = 'v1'; docker compose up -d --no-deps blue; Remove-Item Env:BLUE_TAG` | Stop blue before starting the load with `$env:BLUE_TAG = 'v1'; docker compose stop blue; Remove-Item Env:BLUE_TAG`. | v1 |
+| Start blue and wait for healthy | 001 | Blue v1 at 100% | `$env:BLUE_TAG = 'v1'; docker compose up -d --no-deps blue; Remove-Item Env:BLUE_TAG`. Repeat `docker inspect -f '{{.State.Health.Status}}' linkbox-blue-1` until it prints `healthy`. | Stop blue before starting the load with `$env:BLUE_TAG = 'v1'; docker compose stop blue; Remove-Item Env:BLUE_TAG`. | v1 |
 | Start continuous traffic | 001 | Blue v1 at 100% | `npm run load` in a second terminal | Ctrl+C in the load terminal. To collect evidence, keep it running through the last hold. | v1 |
-| Apply migration 002 and hold for at least 10 seconds | 002 | Blue v1 at 100% | `npm run migrate:image -- v2` | Keep 002 for a traffic rollback. To remove it with only v1 serving and v2 stopped, run `npm run migrate:image -- v2 down` after accounting for expiry data loss. | v1, v2, v3-bad |
+| Apply migration 002 and hold for at least 10 seconds | 002 | Blue v1 at 100% | `npm run migrate:image -- v2` followed by `Start-Sleep -Seconds 12`. | Keep 002 for a traffic rollback. To remove it with only v1 serving and v2 stopped, run `npm run migrate:image -- v2 down` after accounting for expiry data loss. | v1, v2, v3-bad |
 | Release v2 | 002 | Blue v1 and green v2 during canary, then green v2 at 100% | `npm run release -- v2` | `npm run rollback` after promotion. The gate restores blue on a canary error. | v1, v2, v3-bad |
-| Enable expiry and hold for at least 10 seconds | 002 | Green v2 at 100% | Run the PowerShell commands below. | Repeat the PUT with `@{ enabled = $false }` as the body. Confirm `flags.expiry` is false. | v1, v2, v3-bad |
-| Roll traffic back and hold for at least 10 seconds | 002 | Blue v1 at 100% | `npm run rollback` | `npm run release -- v2` canaries v2 again. | v1, v2, v3-bad |
+| Enable expiry and hold for at least 10 seconds | 002 | Green v2 at 100% | Run the PowerShell commands below, then `Start-Sleep -Seconds 12`. | Repeat the PUT with `@{ enabled = $false }` as the body. Confirm `flags.expiry` is false. | v1, v2, v3-bad |
+| Roll traffic back and hold for at least 10 seconds | 002 | Blue v1 at 100% | `npm run rollback` followed by `Start-Sleep -Seconds 12`. | `npm run release -- v2` canaries v2 again. | v1, v2, v3-bad |
 | Release v2 again | 002 | Blue v1 and green v2 during canary, then green v2 at 100% | `npm run release -- v2` | `npm run rollback` while blue still runs healthy v1. | v1, v2, v3-bad |
-| Build the drill image | 002 | Green v2 at 100% | `npm run drill:build -- v2` | Skip the drill release to leave traffic on v2. | v1, v2, v3-bad |
-| Attempt the bad canary and hold for at least 10 seconds after it stops | 002 | Green v2 and blue v3-bad during canary, then green v2 at 100% | `npm run release -- v3-bad` | The canary gate restores green, confirms weights and exits nonzero. | v1, v2, v3-bad |
-| Finish the continuous load run | 002 | Green v2 at 100% | Ctrl+C in the load terminal | Start a new run only when ready to overwrite the existing load log. | v1, v2, v3-bad |
+| Build the drill image | 002 | Green v2 at 100% | `npm run drill:build -- v2` | Before deploying the drill, run `docker image rm linkbox:v3-bad` if no container uses the image. This leaves the active slot and database intact. | v1, v2, v3-bad |
+| Attempt the bad canary and hold for at least 10 seconds after it stops | 002 | Green v2 and blue v3-bad during canary, then green v2 at 100% | `npm run release -- v3-bad`. After confirming the gate restored green and the command exited 1, run `Start-Sleep -Seconds 12`. | The canary gate restores green automatically and confirms its weight. Blue stays running at 0%. | v1, v2, v3-bad |
+| Finish the continuous load run | 002 | Green v2 at 100% | Ctrl+C in the load terminal. Verify the `FINAL` and `RESULT` footer. | Ending the load closes this evidence run. Repeat the sequence from the reset step to collect a new continuous log. | v1, v2, v3-bad |
 
 ```powershell
 $stagingToken = (Get-Content env/staging.env | Where-Object { $_ -like 'ADMIN_TOKEN=*' }).Substring('ADMIN_TOKEN='.Length)
