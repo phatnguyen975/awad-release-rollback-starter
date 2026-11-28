@@ -43,3 +43,13 @@ The router records upstream connection failures and 5xx responses. The gate can 
 ## What a rollback does not undo
 
 I roll back traffic to v1 while keeping schema 002, stored links, expiration times, and the flag state. v2 keeps running. v1 redirects a link whose expiry time has passed and counts the hit. When v2 serves that link again with expiry enabled, it returns `410` without counting another hit.
+
+## Observed in the run
+
+| Event | Observation | Evidence |
+| --- | --- | --- |
+| Migration to 002 | The migration mark appeared at T+19.7 s. v1 served for 17 sampled seconds on schema 002 before v2 handled a request. | [load-log.txt, lines 21–40](load-log.txt#L21-L40) |
+| First v2 release | v2 held 10% and 20% for 15 sampled seconds each, then took 100%. The flag was then enabled and verified through `GET /version`. | [load-log.txt, lines 39–72](load-log.txt#L39-L72), [release-log.txt, lines 31–37](release-log.txt#L31-L37) |
+| Manual rollback and return to v2 | The router confirmed blue at 100%. v1 served alone for 12 sampled seconds. The second release again spent 15 sampled seconds at each canary weight before v2 took 100%. | [load-log.txt, lines 84–131](load-log.txt#L84-L131), [release-log.txt, lines 39–54](release-log.txt#L39-L54) |
+| Bad canary and recovery | Blue peaked at 10% and answered two requests, with one HTTP 500. The gate restored green at 100%, confirmed weights through `GET /state`, and the release command exited 1. L8 measured 1 second from the first failed request to the last bad response. The next 24 sampled seconds were on v2 with zero failures. | [load-log.txt, lines 139–166](load-log.txt#L139-L166), [release-log.txt, lines 70–72](release-log.txt#L70-L72), [check-log.txt, lines 52–54](check-log.txt#L52-L54) |
+| Whole run | L2 measured 6,046 requests in 154 one-second samples, or 39.3 requests per second. The final footer counted 6,076 requests in total. There were zero failures outside the bad canary. | [load-log.txt, lines 167–169](load-log.txt#L167-L169), [check-log.txt, lines 45–48](check-log.txt#L45-L48) |
