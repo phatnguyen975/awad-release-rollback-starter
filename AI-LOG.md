@@ -43,3 +43,14 @@ Changed: Added the expiry guard before the hit update after the test for an expi
 Rejected: Treating null as an omitted lifetime would accept it with HTTP 201 when the approved contract requires HTTP 400. The new input test exercised that distinction.
 By hand: Phát selected the expiry input rules in D2 and approved the brief scope.
 ```
+
+## 2026-11-28 — approve rollback documentation (cf09fa9)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Propose release plan language about the point of no return and the effects of traffic rollback.
+Kept: The migration down and up result and the 410, 302, 410 sequence verified with v1 and v2 on one database.
+Changed: None. Phát approved both proposed passages.
+Rejected: Describing migration down as a reversible traffic operation would omit the loss of expiration timestamps and flag state.
+By hand: Phát approved the two passages in RELEASE.md.
+```
