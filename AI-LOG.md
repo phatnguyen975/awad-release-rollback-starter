@@ -76,3 +76,14 @@ Changed: None. Phát selected all three findings.
 Rejected: Omitting the findings would leave the relevant checks and their limitations undocumented.
 By hand: Phát selected the findings to include.
 ```
+
+## 2026-11-28 — decision D6: run with a manual load terminal
+
+```
+Tool: Codex (GPT-6).
+Asked for: Confirm readiness for the final run and choose how it starts and ends on Windows.
+Kept: Start the load in a second terminal when blue is healthy, and press Ctrl+C after the final hold.
+Changed: None. Phát approved the recommended manual start and stop.
+Rejected: The duration timer was useful in rehearsal. For the final run, the operator can stop after the actual hold using the README procedure.
+By hand: Phát authorized the final run and chose to handle the load terminal.
+```
