@@ -42,3 +42,23 @@
 - `npm run check -- tools`, `npm run check -- change`, and `npm run check -- compat` pass T1–T3, F1–F7, and C1–C4.
 - `npm run check -- image --new=linkbox:v2` passes I1–I15. Rebuild `linkbox:v2` from the verified tag checkout with `--build-arg APP_VERSION=2.0.0`.
 - `git diff starter -- tools test/app.test.js` and `git diff v1 -- tools test/app.test.js` are empty.
+
+## Brief 3 — Release and roll back · 2026-11-28
+
+**Handed to:** Codex (GPT-6)
+
+**Starting point:** `3838ec4`, clean tree, tags `starter`, `v1`, and `v2`.
+
+**Task:** Implement the release and rollback commands for criteria 4 and 5. Wait for Docker health before using the idle slot. Observe 10% and 20% canaries for at least 15 seconds each, polling router counter deltas every 500 ms. Require an observed request per stage and return traffic to the stable slot on the first new canary error.
+
+**Limits:**
+
+- Edit only `deploy/release.js`, `deploy/rollback.js`, new helpers under `deploy/`, and new tests for pure logic. Keep `deploy/migrate.js`, `tools/`, and `test/app.test.js` unchanged.
+- Keep both slots running. Only replace the idle slot. At full weight, manual rollback targets the other healthy slot. During a split created by this release, it targets the healthy stable slot.
+- Keep the migration and feature flag state when switching traffic. Use ignored paths for rehearsal evidence.
+
+**Done when:**
+
+- `npm test` and `node tools/check.js tools` are green. `git diff starter -- tools test/app.test.js` is empty.
+- One rehearsal follows the README sequence and `npm run check -- log --log=.agent-work/rehearsal-load.txt` passes L0–L9.
+- The rehearsal release output shows the gate stopping the bad release automatically, exiting nonzero, and confirming restored weights through `GET /state`. The manual rollback output also confirms its weights through `GET /state`.
