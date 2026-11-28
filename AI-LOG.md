@@ -32,3 +32,14 @@ Changed: Switched the base from Node 22.22.0 Debian slim to Alpine after I2 repo
 Rejected: Debian slim exceeded the image size limit despite passing the other fourteen checks.
 By hand: Phát chose to validate the production token at server startup.
 ```
+
+## 2026-11-28 — expiry handover and implementation (cd8338c, e4cfc17)
+
+```
+Tool: Codex (GPT-6).
+Asked for: Add and verify expiry and migration 002 within Brief 2.
+Kept: The nullable expiry column, database flag, request-time reads, and four focused tests. The v2 tag rebuild passed all 26 image, change, and compatibility checks.
+Changed: Added the expiry guard before the hit update after the test for an expired redirect returned 302 instead of 410. The test now checks that an expired redirect leaves the hit count unchanged.
+Rejected: Treating null as an omitted lifetime would accept it with HTTP 201 when the approved contract requires HTTP 400. The new input test exercised that distinction.
+By hand: Phát selected the expiry input rules in D2 and approved the brief scope.
+```
