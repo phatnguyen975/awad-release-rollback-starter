@@ -62,3 +62,22 @@
 - `npm test` and `node tools/check.js tools` are green. `git diff starter -- tools test/app.test.js` is empty.
 - One rehearsal follows the README sequence and `npm run check -- log --log=.agent-work/rehearsal-load.txt` passes L0–L9.
 - The rehearsal release output shows the gate stopping the bad release automatically, exiting nonzero, and confirming restored weights through `GET /state`. The manual rollback output also confirms its weights through `GET /state`.
+
+## Brief 4 — Clarify release plan undo steps · 2026-11-28
+
+**Handed to:** Codex (GPT-6)
+
+**Starting point:** `265d8f3`, clean tree after setting aside the untracked self-assessment draft, tags `starter`, `v1`, and `v2`.
+
+**Task:** Clarify the criterion 3 release plan. Describe the irreversible reset of the disposable rehearsal volume, explain how to undo a drill image build before deployment, and document the actual health check and holds.
+
+**Limits:**
+
+- Edit only `RELEASE.md` for the fix. Record the verification and decisions in `AI-LOG.md` and update the uncommitted self-assessment separately.
+- Preserve all application, deployment, and grading code, the tags, and the three raw evidence files.
+
+**Done when:**
+
+- Each plan row provides the schema, serving state, command, undo or irreversible effect, and compatible versions.
+- `npm test` passes, `npm run check` passes all 39 checks, and the three raw logs match their captured bytes.
+- `git diff starter -- tools test/app.test.js` is empty. The self-assessment cites the revised plan and the existing run evidence.
