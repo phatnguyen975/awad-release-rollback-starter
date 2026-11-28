@@ -1,0 +1,72 @@
+
+> awad-release-rollback-starter@1.0.0 migrate:image
+> node deploy/migrate.js v1
+
+ Volume linkbox_data Creating 
+ Volume linkbox_data Created 
+ Container linkbox-blue-run-c62639079da8 Creating 
+ Container linkbox-blue-run-c62639079da8 Created 
+applied  001_init
+(node:1) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> awad-release-rollback-starter@1.0.0 migrate:image
+> node deploy/migrate.js v2
+
+ Container linkbox-blue-run-cd596f4bc06e Creating 
+ Container linkbox-blue-run-cd596f4bc06e Created 
+(node:1) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+applied  002_expiry
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> awad-release-rollback-starter@1.0.0 release
+> node deploy/release.js v2
+
+Deploying linkbox:v2 to idle green; blue remains at 100%
+ Container linkbox-green-1 Creating 
+ Container linkbox-green-1 Created 
+ Container linkbox-green-1 Starting 
+ Container linkbox-green-1 Started 
+green is healthy according to Docker
+Canary stage 10% for at least 15 s: blue=90 green=10 (confirmed by GET /state)
+Canary passed at 10%: 67 requests, 0 errors
+Canary stage 20% for at least 15 s: blue=80 green=20 (confirmed by GET /state)
+Canary passed at 20%: 113 requests, 0 errors
+Released linkbox:v2: blue=0 green=100 (confirmed by GET /state)
+{"enabled":true}
+{"version":"2.0.0","env":"staging","flags":{"expiry":true}}
+
+> awad-release-rollback-starter@1.0.0 rollback
+> node deploy/rollback.js
+
+Rolled back to blue: blue=100 green=0 (confirmed by GET /state)
+
+> awad-release-rollback-starter@1.0.0 release
+> node deploy/release.js v2
+
+Deploying linkbox:v2 to idle green; blue remains at 100%
+ Container linkbox-green-1 Running 
+green is healthy according to Docker
+Canary stage 10% for at least 15 s: blue=90 green=10 (confirmed by GET /state)
+Canary passed at 10%: 56 requests, 0 errors
+Canary stage 20% for at least 15 s: blue=80 green=20 (confirmed by GET /state)
+Canary passed at 20%: 128 requests, 0 errors
+Released linkbox:v2: blue=0 green=100 (confirmed by GET /state)
+
+> awad-release-rollback-starter@1.0.0 drill:build
+> node tools/drills/build.js v2
+
+sha256:029d0e6aa061eefd38670d1f128f18594fb83802fd712ac998e6e70144487630
+
+> awad-release-rollback-starter@1.0.0 release
+> node deploy/release.js v3-bad
+
+Deploying linkbox:v3-bad to idle blue; green remains at 100%
+ Container linkbox-blue-1 Recreate 
+ Container linkbox-blue-1 Recreated 
+ Container linkbox-blue-1 Starting 
+ Container linkbox-blue-1 Started 
+blue is healthy according to Docker
+Canary stage 10% for at least 15 s: blue=10 green=90 (confirmed by GET /state)
+Canary gate stopped linkbox:v3-bad: blue at 10%: 2 requests, 1 errors, ratio 50.0%, limit 1 error
+Canary gate restored green: blue=0 green=100 (confirmed by GET /state)
